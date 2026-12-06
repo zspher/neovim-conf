@@ -40,11 +40,14 @@ return {
     "nvim-neotest/neotest",
     optional = true,
     dependencies = {
-      "zspher/neotest-dart", -- TODO: remove when plenary removed
+      "sidlatau/neotest-dart",
     },
     opts = {
       adapters = {
-        ["neotest-dart"] = {},
+        ["neotest-dart"] = {
+          command = "flutter",
+          use_lsp = true,
+        },
       },
     },
   },
