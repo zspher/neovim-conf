@@ -138,6 +138,7 @@ return {
         function() require("canola").toggle() end,
         desc = "Explorer (Current Dir)",
       },
+      { "gf", mode = { "n", "x" } },
     },
   },
   {
