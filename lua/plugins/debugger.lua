@@ -331,7 +331,7 @@ return {
         desc = "Show Watch",
       },
       {
-        "<leader>dB",
+        "<leader>db",
         function() require("dap-view").show_view "breakpoints" end,
         desc = "Show Breakpoints",
       },
