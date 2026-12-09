@@ -188,6 +188,16 @@ return {
         end,
       })
 
+      vim.api.nvim_create_autocmd("LspAttach", {
+        callback = function(ev)
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          if client and client:supports_method "textDocument/foldingRange" then
+            local win = vim.api.nvim_get_current_win()
+            vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+          end
+        end,
+      })
+
       if opts.servers["*"] then vim.lsp.config("*", opts.servers["*"]) end
 
       local function configure(server)
