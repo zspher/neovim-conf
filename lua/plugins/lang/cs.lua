@@ -2,6 +2,19 @@
 return {
   -- lsp
   {
+    "neovim/nvim-lspconfig",
+    optional = true,
+    opts = {
+      ---@type table<string, vim.lsp.Config>
+      servers = {
+        msbuild_project_tools_server = {
+          settings = {},
+          cmd = { "MSBuildProjectTools.LanguageServer.Host" },
+        },
+      },
+    },
+  },
+  {
     "seblyng/roslyn.nvim",
     ft = { "cs", "razor" },
     ---@module 'roslyn.config'
