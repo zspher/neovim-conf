@@ -71,6 +71,28 @@ return {
         color = "lualine_c_normal",
         cond = function() return not (vim.bo.bt == "nofile") end,
       }
+      local duplicate_buffers = {}
+      local function update_duplicate_buffers()
+        local seen = {}
+        duplicate_buffers = {}
+
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+          local bo = vim.bo[buf]
+          if bo.buflisted and bo.buftype == "" then
+            local path = vim.api.nvim_buf_get_name(buf)
+            if path ~= "" then
+              local name = vim.fn.fnamemodify(path, ":t")
+              local previous = seen[name]
+              if previous then
+                duplicate_buffers[previous] = true
+                duplicate_buffers[buf] = true
+              else
+                seen[name] = buf
+              end
+            end
+          end
+        end
+      end
       local opts = {
         options = {
           theme = "auto",
@@ -195,7 +217,23 @@ return {
                 snacks_dashboard = "Dashboard",
                 canola = "Explorer",
               },
-              fmt = function(name) return name .. " |" end,
+              -- PERF: build the lookup once per redraw, not once per rendered buffer.
+              cond = function()
+                update_duplicate_buffers()
+                return true
+              end,
+              fmt = function(name, self)
+                if
+                  self.options.filetype_names[self.filetype]
+                  or not duplicate_buffers[self.bufnr]
+                  or not self.options.show_filename_only
+                then
+                  return name .. " |"
+                end
+
+                local parent = vim.fn.fnamemodify(self.file, ":h:t")
+                return (parent == "" and name or parent .. "/" .. name) .. " |"
+              end,
             },
           },
           lualine_z = {
