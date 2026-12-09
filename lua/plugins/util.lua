@@ -67,7 +67,7 @@ return {
         })
       end
 
-      vim.api.nvim_create_autocmd("VimLeavePre", {
+      vim.api.nvim_create_autocmd("ExitPre", {
         callback = function()
           if save_session then
             resession.save(vim.fn.getcwd(), { notify = false })
