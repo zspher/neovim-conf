@@ -52,8 +52,11 @@ vim.keymap.set(
 )
 vim.keymap.set({ "i", "n", "s" }, "<esc>", function()
   vim.cmd("noh")
+  local mc_ns = vim.api.nvim_create_namespace('nvim.multicursor')
+  vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+
   return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
+end, { expr = true, desc = "Escape and Clear hlsearch & multicursor" })
 
 -- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
 vim.keymap.set( "n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
