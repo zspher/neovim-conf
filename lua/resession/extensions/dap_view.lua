@@ -20,10 +20,9 @@ local function save_disabled_breakpoints(state)
   return breakpoints
 end
 
-local function restore_disabled_breakpoints(breakpoints)
+local function restore_disabled_breakpoints(state, breakpoints)
   local globals = require "dap-view.globals"
   local setup = require "dap-view.setup"
-  local state = require "dap-view.state"
   local bufs_by_name = {}
 
   state.disabled_breakpoint_entries = {}
@@ -90,10 +89,11 @@ M.on_post_load = function(data)
     state.expr_count = data.expr_count or 0
     state.watched_expressions = data.watches or {}
 
-    -- HACK: stop gap solution to saving breakpoints
-    --       probably should be implemented in nvim-dap
-    --
-    restore_disabled_breakpoints(data.disabled_breakpoints or {})
+    vim.schedule( -- HACK: load resession after dap-view restore
+      function()
+        restore_disabled_breakpoints(state, data.disabled_breakpoints or {})
+      end
+    )
     state.exceptions_options = data.exceptions_options or {}
   end
 end
