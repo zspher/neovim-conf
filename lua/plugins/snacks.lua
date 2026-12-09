@@ -161,6 +161,7 @@ return {
           end,
         },
         win = {
+          preview = { wo = { winbar = "" } },
           input = {
             keys = {
               ["<M-t>"] = {
