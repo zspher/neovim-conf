@@ -2,7 +2,7 @@ vim.schedule(
   function() vim.o.clipboard = vim.env.SSH_TTY and "" or "unnamedplus" end
 )
 
-vim.opt.listchars = {
+vim.o.listchars = {
   tab = "│·→",
   extends = "⟩",
   precedes = "⟨",
@@ -15,7 +15,7 @@ vim.o.cc = "80"
 vim.o.conceallevel = 2
 vim.o.cursorline = true
 vim.o.expandtab = true -- tabs to spaces
-vim.o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.o.foldexpr = vim.treesitter.foldexpr
 vim.o.foldlevel = 99
 vim.o.foldmethod = "expr"
 vim.o.foldtext = ""
