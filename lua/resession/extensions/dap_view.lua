@@ -77,6 +77,7 @@ M.on_save = function(opts)
     watches = state.watched_expressions,
     disabled_breakpoints = save_disabled_breakpoints(state),
     exceptions_options = state.exceptions_options,
+    exception_filter = state.exception_filter_options_by_adapter,
   }
 end
 
@@ -95,6 +96,7 @@ M.on_post_load = function(data)
       end
     )
     state.exceptions_options = data.exceptions_options or {}
+    state.exception_filter_options_by_adapter = data.exception_filter
   end
 end
 
