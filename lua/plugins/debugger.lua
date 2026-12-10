@@ -199,7 +199,7 @@ return {
       {
         "<F7>",
         function() require("dap").reverse_continue() end,
-        "Debugger: Reverse",
+        desc = "Debugger: Reverse",
       },
       {
         "<F10>",
