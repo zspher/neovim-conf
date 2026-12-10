@@ -231,7 +231,7 @@ return {
             mode,
             l,
             r,
-            { buffer = buffer, desc = desc, silent = true }
+            { buf = buffer, desc = desc, silent = true }
           )
         end
 

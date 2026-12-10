@@ -175,7 +175,7 @@ return {
           if cond then
             ---@class vim.keymap.set.Opts
             local o = Keys.opts(key) --[[@as vim.keymap.set.Opts]]
-            o.buffer = true
+            o.buf = 0
             vim.keymap.set(key.mode or "n", key.lhs, key.rhs, o)
           end
         end
