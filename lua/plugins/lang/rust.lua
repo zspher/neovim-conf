@@ -4,7 +4,10 @@ return {
   {
     "mrcjkb/rustaceanvim",
     ft = { "rust" },
+    ---@module 'rustaceanvim'
+    ---@type rustaceanvim.Opts
     opts = {
+      dap = { autoload_configurations = true },
       server = {
         on_attach = function(_, bufnr)
           local function map(mode, lhs, rhs, desc)
@@ -28,7 +31,6 @@ return {
           map("n", "<localleader>o", "<cmd>RustLsp openCargo<CR>", "Open Cargo")
           map("n", "<localleader>d", "<cmd>RustLsp openDocs<CR>", "Open Docs")
         end,
-        dap = { autoload_configurations = true },
         default_settings = {
           -- rust-analyzer language server configuration
           ["rust-analyzer"] = {

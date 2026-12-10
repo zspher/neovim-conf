@@ -9,7 +9,6 @@ return {
       servers = {
         ---@type lspconfig.settings.tinymist
         tinymist = {
-          single_file_support = true, -- Fixes LSP attachment in non-Git directories
           cmd_env = {},
           settings = {
             formatterMode = "typstyle",
