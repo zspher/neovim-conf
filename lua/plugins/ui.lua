@@ -140,12 +140,17 @@ return {
             "diagnostics",
             {
               function()
-                local data = vim.fn.systemlist(
-                  "magick identify " .. vim.api.nvim_buf_get_name(0)
-                )[1]
-                local width, height = data:match "%s(%d+)x(%d+)%s"
+                local data = vim
+                  .system(
+                    { "magick", "identify", vim.api.nvim_buf_get_name(0) },
+                    { text = true }
+                  )
+                  :wait().stdout
 
-                return "h: " .. height .. " w: " .. width
+                if data then
+                  local width, height = data:match "%s(%d+)x(%d+)%s"
+                  return "h: " .. height .. " w: " .. width
+                end
               end,
               cond = function() return vim.bo.ft == "image" end,
             },
