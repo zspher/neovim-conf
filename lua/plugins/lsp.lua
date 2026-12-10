@@ -142,7 +142,7 @@ return {
         set = function(state) vim.lsp.codelens.enable(state, { bufnr = 0 }) end,
       }):map "<leader>ue"
 
-      local function register_keys(client)
+      local function register_keys(client, buf)
         if client == nil then return end
 
         local options = require("lazy.core.plugin").values(
@@ -155,7 +155,7 @@ return {
           or {}
 
         ---@type LazyKeysSpec[]
-        local spec = options.servers["*"].keys
+        local spec = vim.deepcopy(options.servers["*"].keys)
 
         vim.list_extend(spec, maps)
 
@@ -171,16 +171,16 @@ return {
           if cond then
             ---@class vim.keymap.set.Opts
             local o = Keys.opts(key) --[[@as vim.keymap.set.Opts]]
-            o.buf = 0
+            o.buf = buf
             vim.keymap.set(key.mode or "n", key.lhs, key.rhs, o)
           end
         end
       end
 
       vim.api.nvim_create_autocmd("LspAttach", {
-        callback = function(args)
-          local client = vim.lsp.get_client_by_id(args.data.client_id)
-          if client then register_keys(client) end
+        callback = function(ev)
+          local client = vim.lsp.get_client_by_id(ev.data.client_id)
+          register_keys(client, ev.buf)
         end,
       })
 
