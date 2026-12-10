@@ -113,9 +113,7 @@ return {
         })
       end
 
-      if vim.lsp.inlay_hint then
-        Snacks.toggle.inlay_hints():map "<leader>uh"
-      end
+      Snacks.toggle.inlay_hints():map "<leader>uh"
 
       -- code lens
       if opts.codelens.enabled then
@@ -138,13 +136,11 @@ return {
         })
       end
 
-      if vim.lsp.codelens then
-        Snacks.toggle({
-          name = "Codelens",
-          get = function() return vim.lsp.codelens.is_enabled { bufnr = 0 } end,
-          set = function(state) vim.lsp.codelens.enable(state, { bufnr = 0 }) end,
-        }):map "<leader>ue"
-      end
+      Snacks.toggle({
+        name = "Codelens",
+        get = function() return vim.lsp.codelens.is_enabled { bufnr = 0 } end,
+        set = function(state) vim.lsp.codelens.enable(state, { bufnr = 0 }) end,
+      }):map "<leader>ue"
 
       local function register_keys(client)
         if client == nil then return end
