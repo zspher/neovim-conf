@@ -82,16 +82,19 @@ local function edit_breakpoint()
   customize_bp(find_bp())
 end
 
-function RunHandshake(self, request_payload)
+local function RunHandshake(self, request_payload)
   local dap_utils = require "dap.utils"
-  local signResult =
-    io.popen("vsdbgsignature " .. request_payload.arguments.value)
-  if signResult == nil then
+  local process = vim.system(
+    { "vsdbgsignature", request_payload.arguments.value },
+    { text = true }
+  )
+  local signResult = process:wait()
+  process:close()
+  if signResult.code ~= 0 then
     dap_utils.notify("error while signing handshake", vim.log.levels.ERROR)
     return
   end
-  local signature = signResult:read "*a"
-  signature = string.gsub(signature, "\n", "")
+  local signature = string.gsub(signResult.stdout or "", "\n", "")
   local response = {
     type = "response",
     seq = 0,
