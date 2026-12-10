@@ -124,9 +124,7 @@ return {
       Snacks.toggle({
         name = "autoformat",
         get = function() return not vim.g.disable_autoformat end,
-        set = function()
-          vim.g.disable_autoformat = not vim.g.disable_autoformat
-        end,
+        set = function(state) vim.g.disable_autoformat = not state end,
       }):map "<leader>uF"
 
       Snacks.toggle({
@@ -134,9 +132,9 @@ return {
         get = function()
           return not vim.b[vim.api.nvim_get_current_buf()].disable_autoformat
         end,
-        set = function()
+        set = function(state)
           local buf = vim.api.nvim_get_current_buf()
-          vim.b[buf].disable_autoformat = not vim.b[buf].disable_autoformat
+          vim.b[buf].disable_autoformat = not state
         end,
       }):map "<leader>uf"
     end,
