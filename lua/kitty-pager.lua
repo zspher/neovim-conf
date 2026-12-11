@@ -12,20 +12,26 @@ return function(INPUT_LINE_NUMBER, CURSOR_LINE, CURSOR_COLUMN)
   vim.o.number = false
   vim.o.relativenumber = false
   vim.o.ruler = false
-  vim.o.scrollback = INPUT_LINE_NUMBER + CURSOR_COLUMN + CURSOR_LINE == 0
-      and 10000
-    or INPUT_LINE_NUMBER + CURSOR_LINE
   vim.o.showcmd = false
   vim.o.showmode = false
   vim.o.signcolumn = "no"
   vim.o.spell = false
   vim.o.statuscolumn = ""
   vim.o.termguicolors = true
+  local group = vim.api.nvim_create_augroup("kitty-pager", {})
+  local input_line_count = vim.api.nvim_buf_line_count(0)
+  local scrollback = math.min(math.max(input_line_count, 10000), 1000000)
   local term_buf = vim.api.nvim_create_buf(true, false)
+  -- TermOpen runs before Neovim allocates the terminal's scrollback buffer.
+  vim.api.nvim_create_autocmd("TermOpen", {
+    group = group,
+    buffer = term_buf,
+    once = true,
+    callback = function() vim.bo[term_buf].scrollback = scrollback end,
+  })
   local term_io = vim.api.nvim_open_term(term_buf, {})
   vim.api.nvim_buf_set_keymap(term_buf, "n", "q", "<Cmd>q<CR>", {})
   vim.api.nvim_buf_set_keymap(term_buf, "n", "<ESC>", "<Cmd>q<CR>", {})
-  local group = vim.api.nvim_create_augroup("kitty-pager", {})
 
   local setCursor = function()
     vim.api.nvim_feedkeys(tostring(INPUT_LINE_NUMBER) .. [[ggzt]], "n", true)
