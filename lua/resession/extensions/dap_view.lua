@@ -1,5 +1,9 @@
 local M = {}
 
+local globals = require "dap-view.globals"
+local setup = require "dap-view.setup"
+local state = require "dap-view.state"
+
 local function save_disabled_breakpoints(state)
   local breakpoints = {}
 
@@ -20,9 +24,7 @@ local function save_disabled_breakpoints(state)
   return breakpoints
 end
 
-local function restore_disabled_breakpoints(state, breakpoints)
-  local globals = require "dap-view.globals"
-  local setup = require "dap-view.setup"
+local function restore_disabled_breakpoints(breakpoints)
   local bufs_by_name = {}
 
   state.disabled_breakpoint_entries = {}
@@ -85,18 +87,18 @@ end
 ---@param data any The value returned from on_save
 M.on_post_load = function(data)
   if data then
-    local state = require "dap-view.state"
-    state.current_section = data.section or ""
     state.expr_count = data.expr_count or 0
     state.watched_expressions = data.watches or {}
 
+    state.current_section = vim.isnil(data.section)
+        and setup.config.winbar.default_section
+      or data.section
+
     vim.schedule( -- HACK: load resession after dap-view restore
-      function()
-        restore_disabled_breakpoints(state, data.disabled_breakpoints or {})
-      end
+      function() restore_disabled_breakpoints(data.disabled_breakpoints or {}) end
     )
     state.exceptions_options = data.exceptions_options or {}
-    state.exception_filter_options_by_adapter = data.exception_filter
+    state.exception_filter_options_by_adapter = data.exception_filter or {}
   end
 end
 
