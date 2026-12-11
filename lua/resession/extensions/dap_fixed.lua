@@ -23,7 +23,8 @@ end
 ---Restore the extension state
 ---@param data any The value returned from on_save
 M.on_post_load = function(data)
-  if data.breakpoints then
+  if not data.breakpoints then return end
+  vim.schedule(function()
     local breakpoint = require "dap.breakpoints"
     for _, bp in ipairs(data.breakpoints) do
       repeat
@@ -42,7 +43,7 @@ M.on_post_load = function(data)
         breakpoint.set(opts, buf, bp.line)
       until true
     end
-  end
+  end)
 end
 
 return M
