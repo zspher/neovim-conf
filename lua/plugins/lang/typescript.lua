@@ -116,7 +116,8 @@ return {
               local bins = data.main and { data.main } or {}
               vim.list_extend(
                 bins,
-                type(data.bin) == "table" and data.bin or { data.bin }
+                type(data.bin) == "table" and vim.tbl_values(data.bin)
+                  or { data.bin }
               )
               for _, bin in ipairs(bins) do
                 local path = vim.fs.normalize(cwd .. "/" .. bin)
