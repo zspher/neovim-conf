@@ -111,7 +111,19 @@ return {
           vim.ui.input({
             default = "8787",
           }, function(input)
-            coroutine.resume(dap_run_co, tonumber(input))
+            if input == nil then
+              coroutine.resume(dap_run_co, dap.ABORT)
+              return
+            end
+
+            local port = tonumber(input)
+            if not port then
+              vim.notify("Invalid port: " .. input, vim.log.levels.ERROR)
+              coroutine.resume(dap_run_co, dap.ABORT)
+              return
+            end
+
+            coroutine.resume(dap_run_co, port)
           end)
         end)
       end

@@ -133,11 +133,15 @@ return {
             coroutine.resume(dap_run_co, items[1])
             return
           end
-          vim.ui.select(items, {
-            format_item = function(path) return vim.fn.fnamemodify(path, ":.") end,
-          }, function(choice)
-            if choice then coroutine.resume(dap_run_co, choice) end
-          end)
+          vim.ui.select(
+            items,
+            {
+              format_item = function(path)
+                return vim.fn.fnamemodify(path, ":.")
+              end,
+            },
+            function(choice) coroutine.resume(dap_run_co, choice or dap.ABORT) end
+          )
         end)
       end
       for _, language in ipairs(js_filetypes) do
