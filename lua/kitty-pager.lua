@@ -32,25 +32,57 @@ return function(INPUT_LINE_NUMBER, CURSOR_LINE, CURSOR_COLUMN)
   local term_io = vim.api.nvim_open_term(term_buf, {})
   vim.api.nvim_buf_set_keymap(term_buf, "n", "q", "<Cmd>q<CR>", {})
   vim.api.nvim_buf_set_keymap(term_buf, "n", "<ESC>", "<Cmd>q<CR>", {})
+  local marker = "\027]777;kitty-pager:done" -- custom osc to run TermRequest
+  local current_win
+  local positioned = false
 
-  local setCursor = function()
-    vim.api.nvim_feedkeys(tostring(INPUT_LINE_NUMBER) .. [[ggzt]], "n", true)
-    local line = vim.api.nvim_buf_line_count(term_buf)
-    if CURSOR_LINE <= line then line = CURSOR_LINE end
-    vim.api.nvim_feedkeys(tostring(line - 1) .. [[j]], "n", true)
-    vim.api.nvim_feedkeys([[0]], "n", true)
-    vim.api.nvim_feedkeys(tostring(CURSOR_COLUMN - 1) .. [[l]], "n", true)
+  local setCursor = function(win)
+    if
+      not vim.api.nvim_win_is_valid(win)
+      or vim.api.nvim_win_get_buf(win) ~= term_buf
+    then
+      return
+    end
+
+    local line_count = vim.api.nvim_buf_line_count(term_buf)
+    local top_line = math.max(1, math.min(INPUT_LINE_NUMBER, line_count))
+    local cursor_line = math.max(0, INPUT_LINE_NUMBER - 1) + CURSOR_LINE
+    cursor_line = math.max(1, math.min(cursor_line, line_count))
+
+    vim.api.nvim_win_set_cursor(win, { cursor_line, 0 })
+    vim.api.nvim_win_call(win, function()
+      vim.cmd.normal {
+        args = { tostring(math.max(CURSOR_COLUMN, 1)) .. "|" },
+        bang = true,
+      }
+      vim.fn.winrestview { topline = top_line }
+    end)
   end
+
+  vim.api.nvim_create_autocmd("TermRequest", {
+    group = group,
+    buffer = term_buf,
+    callback = function(ev)
+      if positioned or ev.data.sequence ~= marker then return end
+      positioned = true
+      vim.schedule(function()
+        -- TermRequest can arrive before a small visible screen is refreshed.
+        -- Toggle upward then back to flush it without discarding any history.
+        if scrollback < 1000000 then
+          vim.bo[term_buf].scrollback = scrollback + 1
+          vim.bo[term_buf].scrollback = scrollback
+        end
+        setCursor(current_win)
+      end)
+    end,
+  })
 
   vim.api.nvim_create_autocmd("ModeChanged", {
     group = group,
     buf = term_buf,
     callback = function()
       local mode = vim.fn.mode()
-      if mode == "t" then
-        vim.cmd.stopinsert()
-        vim.schedule(setCursor)
-      end
+      if mode == "t" then vim.cmd.stopinsert() end
     end,
   })
 
@@ -59,7 +91,7 @@ return function(INPUT_LINE_NUMBER, CURSOR_LINE, CURSOR_COLUMN)
     pattern = "*",
     once = true,
     callback = function(ev)
-      local current_win = vim.fn.win_getid()
+      current_win = vim.fn.win_getid()
       for _, line in ipairs(vim.api.nvim_buf_get_lines(ev.buf, 0, -2, false)) do
         vim.api.nvim_chan_send(term_io, line)
         vim.api.nvim_chan_send(term_io, "\r\n")
@@ -67,9 +99,9 @@ return function(INPUT_LINE_NUMBER, CURSOR_LINE, CURSOR_COLUMN)
       for _, line in ipairs(vim.api.nvim_buf_get_lines(ev.buf, -2, -1, false)) do
         vim.api.nvim_chan_send(term_io, line)
       end
+      vim.api.nvim_chan_send(term_io, marker .. "\027\\")
       vim.api.nvim_win_set_buf(current_win, term_buf)
       vim.api.nvim_buf_delete(ev.buf, { force = true })
-      vim.schedule(setCursor)
     end,
   })
 end
