@@ -36,17 +36,17 @@ return {
 
       vim.api.nvim_create_autocmd("FileType", {
         callback = vim.schedule_wrap(function(args)
-          local bufnr = args.buf
-          local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
+          local buf = args.buf
+          local ok, parser = pcall(vim.treesitter.get_parser, buf)
           if not ok or not parser then return end
           for _, lang in ipairs(opts.disable) do
-            local ft = vim.treesitter.language.get_lang(vim.bo[bufnr].filetype)
+            local ft = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
             if vim.treesitter.language.get_lang(lang) == ft then
-              vim.treesitter.stop(bufnr)
+              vim.treesitter.stop(buf)
               return
             end
           end
-          pcall(vim.treesitter.start)
+          pcall(vim.treesitter.start, buf)
         end),
       })
     end,
