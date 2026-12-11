@@ -20,7 +20,7 @@ vim.filetype.add {
   },
   pattern = {
     [".*/hypr/.+%.conf"] = "hyprlang",
-    [".*/..*proj"] = "msbuild",
+    [".*/%..*proj"] = "msbuild",
   },
 }
 
