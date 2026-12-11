@@ -26,15 +26,21 @@ M.on_post_load = function(data)
   if data.breakpoints then
     local breakpoint = require "dap.breakpoints"
     for _, bp in ipairs(data.breakpoints) do
-      local bufnr = vim.fn.bufadd(bp.filename)
-      if not vim.api.nvim_buf_is_loaded(bufnr) then vim.fn.bufload(bufnr) end
+      repeat
+        local buf = vim.fn.bufadd(bp.filename)
+        if not vim.api.nvim_buf_is_loaded(buf) then vim.fn.bufload(buf) end
 
-      local opts = {
-        condition = bp.condition,
-        log_message = bp.logMessage,
-        hit_condition = bp.hitCondition,
-      }
-      breakpoint.set(opts, bufnr, bp.line)
+        if bp.line < 1 or bp.line > vim.api.nvim_buf_line_count(buf) then
+          break
+        end
+
+        local opts = {
+          condition = bp.condition,
+          log_message = bp.logMessage,
+          hit_condition = bp.hitCondition,
+        }
+        breakpoint.set(opts, buf, bp.line)
+      until true
     end
   end
 end

@@ -4,10 +4,10 @@ local globals = require "dap-view.globals"
 local setup = require "dap-view.setup"
 local state = require "dap-view.state"
 
-local function save_disabled_breakpoints(state)
+local function save_disabled_breakpoints(st)
   local breakpoints = {}
 
-  for buf, buf_breakpoints in pairs(state.disabled_breakpoint_entries) do
+  for buf, buf_breakpoints in pairs(st.disabled_breakpoint_entries) do
     local filename = vim.api.nvim_buf_get_name(buf)
 
     for _, breakpoint in ipairs(buf_breakpoints) do
@@ -25,29 +25,26 @@ local function save_disabled_breakpoints(state)
 end
 
 local function restore_disabled_breakpoints(breakpoints)
-  local bufs_by_name = {}
-
   state.disabled_breakpoint_entries = {}
 
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    local filename = vim.api.nvim_buf_get_name(buf)
-    bufs_by_name[filename] = buf
-  end
-
   -- Buffer numbers and extmark IDs are only valid for the current instance.
-  for _, breakpoint in ipairs(breakpoints) do
-    local buf = bufs_by_name[breakpoint.filename]
-    if buf == nil then
-      buf = vim.fn.bufadd(breakpoint.filename)
-      bufs_by_name[breakpoint.filename] = buf
-    end
+  for _, bp in ipairs(breakpoints) do
+    repeat
+      local buf = vim.fn.bufadd(bp.filename)
 
-    if buf and vim.api.nvim_buf_is_valid(buf) then
-      local disabled_bp = vim.deepcopy(breakpoint, true)
+      if not (buf and vim.api.nvim_buf_is_valid(buf)) then break end
+
+      if not vim.api.nvim_buf_is_loaded(buf) then vim.fn.bufload(buf) end
+
+      if bp.line < 1 or bp.line > vim.api.nvim_buf_line_count(buf) then
+        break
+      end
+
+      local disabled_bp = vim.deepcopy(bp, true)
       local id = vim.api.nvim_buf_set_extmark(
         buf,
         globals.NAMESPACE_BP,
-        breakpoint.line - 1,
+        bp.line - 1,
         0,
         {
           sign_text = setup.config.icons.breakpoint,
@@ -59,10 +56,9 @@ local function restore_disabled_breakpoints(breakpoints)
       disabled_bp.filename = nil
       disabled_bp.disabled_extmark_id = id
 
-      state.disabled_breakpoint_entries[buf] = state.disabled_breakpoint_entries[buf]
-        or {}
+      state.disabled_breakpoint_entries[buf] = {}
       table.insert(state.disabled_breakpoint_entries[buf], disabled_bp)
-    end
+    until true
   end
 end
 
