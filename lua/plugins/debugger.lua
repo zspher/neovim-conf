@@ -303,6 +303,45 @@ return {
         })
       end
 
+      -- BUG: DAP breakpoints are sign-backed and normally lost when a buffer unloads.
+      -- Restore them on a hidden buffer so later sessions still receive them.
+      local breakpoints = require "dap.breakpoints"
+      vim.api.nvim_create_autocmd("BufUnload", {
+        group = vim.api.nvim_create_augroup(
+          "DapPreserveBreakpoints",
+          { clear = true }
+        ),
+        callback = function(args)
+          local filename = vim.api.nvim_buf_get_name(args.buf)
+          local buf_breakpoints = breakpoints.get(args.buf)[args.buf]
+          if filename == "" or not buf_breakpoints or #buf_breakpoints == 0 then
+            return
+          end
+
+          vim.schedule(function()
+            local buf = vim.api.nvim_buf_is_valid(args.buf) and args.buf
+              or vim.fn.bufadd(filename)
+            if not buf or buf <= 0 or not vim.api.nvim_buf_is_valid(buf) then
+              return
+            end
+            if not vim.api.nvim_buf_is_loaded(buf) then vim.fn.bufload(buf) end
+
+            for _, bp in ipairs(buf_breakpoints) do
+              if
+                bp.line >= 1
+                and bp.line <= vim.api.nvim_buf_line_count(buf)
+              then
+                breakpoints.set({
+                  condition = bp.condition,
+                  log_message = bp.logMessage,
+                  hit_condition = bp.hitCondition,
+                }, buf, bp.line)
+              end
+            end
+          end)
+        end,
+      })
+
       -- overseer integration
       require("overseer").enable_dap(true)
     end,
