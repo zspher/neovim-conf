@@ -64,6 +64,7 @@ local function edit_breakpoint()
     vim.ui.select(menu_options, {
       prompt = "Edit Breakpoint",
     }, function(choice)
+      if choice == nil then return end
       local prompt = (tostring(choice)):gsub(":.*", "")
       props[prompt].setter(vim.fn.input {
         prompt = prompt,
