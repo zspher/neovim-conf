@@ -10,8 +10,6 @@ vim.filetype.add {
     props = "msbuild",
     targets = "msbuild",
     slnx = "msbuild",
-
-    mdx = "markdown.mdx",
   },
   filename = {
     ["Directory.Build.props"] = "msbuild",
