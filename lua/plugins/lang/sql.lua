@@ -149,7 +149,27 @@ return {
         "<leader>fD",
         function()
           local file = vim.g.db_ui_save_location .. "/connections.json"
-          vim.cmd("e " .. file)
+          local buf = vim.fn.bufadd(file)
+          vim.fn.bufload(buf)
+
+          local function is_normal_win(win)
+            local win_buf = vim.api.nvim_win_get_buf(win)
+            return vim.api.nvim_win_get_config(win).relative == ""
+              and vim.bo[win_buf].buftype ~= "nofile"
+          end
+
+          local win = vim.api.nvim_get_current_win()
+          if vim.bo.buftype == "nofile" then
+            win =
+              vim.iter(vim.api.nvim_tabpage_list_wins(0)):find(is_normal_win)
+          end
+
+          if win then
+            vim.api.nvim_win_set_buf(win, buf)
+            vim.api.nvim_set_current_win(win)
+          else
+            vim.api.nvim_open_win(buf, true, { split = "right" })
+          end
         end,
         desc = "Edit Database Connections",
       },
