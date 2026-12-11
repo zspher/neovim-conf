@@ -47,14 +47,7 @@ return {
     lazy = true,
     build = "make install_jsregexp",
     dependencies = {
-      {
-        "rafamadriz/friendly-snippets",
-        config = function()
-          require("luasnip.loaders.from_vscode").lazy_load {
-            paths = { vim.fn.stdpath "config" .. "/snippets" },
-          }
-        end,
-      },
+      "rafamadriz/friendly-snippets",
     },
     opts = {
       enable_autosnippets = true,
@@ -90,6 +83,16 @@ return {
     optional = true,
     opts = function(_, opts)
       local types = require "luasnip.util.types"
+
+      local paths = vim.list_extend(
+        vim.api.nvim_get_runtime_file("package.json", true),
+        vim.api.nvim_get_runtime_file("package.jsonc", true)
+      )
+      table.insert(paths, vim.fn.stdpath "config" .. "/snippets/package.json")
+      require("luasnip.loaders.from_vscode").lazy_load {
+        paths = paths,
+      }
+
       opts.ext_opts = {
         [types.choiceNode] = {
           active = {
@@ -127,6 +130,7 @@ return {
       completion = {
         menu = {
           draw = {
+            padding = 0,
             treesitter = { "lsp" },
             columns = {
               { "label", "label_description", gap = 1 },
