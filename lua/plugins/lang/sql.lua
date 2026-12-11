@@ -1,3 +1,38 @@
+local sqlfluff_dialects = {
+  sql = "ansi",
+  mysql = "mysql",
+  plsql = "oracle",
+  sqloracle = "oracle",
+  sqlserver = "tsql",
+}
+
+local function sqlfluff_dialect(bufnr)
+  return sqlfluff_dialects[vim.b[bufnr].sql_type_override]
+    or sqlfluff_dialects[vim.bo[bufnr].filetype]
+    or "ansi"
+end
+
+-- Match Conform's built-in SQLFluff configuration discovery.
+local sqlfluff_config_files = {
+  ".sqlfluff",
+  "pep8.ini",
+  "pyproject.toml",
+  "setup.cfg",
+  "tox.ini",
+}
+
+local function sqlfluff_root(bufnr)
+  local filename = vim.api.nvim_buf_get_name(bufnr)
+  local dirname = filename ~= "" and vim.fs.dirname(filename) or vim.uv.cwd()
+  local config = vim.fs.find(sqlfluff_config_files, {
+    path = dirname,
+    upward = true,
+    limit = 1,
+  })[1]
+
+  return config and vim.fs.dirname(config) or nil
+end
+
 ---@type LazySpec[]
 return {
 
@@ -17,7 +52,12 @@ return {
     opts = {
       formatters = {
         sqlfluff = {
-          args = { "format", "--dialect=ansi", "-" },
+          args = function(cfg, ctx)
+            -- Let a project SQLFluff configuration select the dialect.
+            if cfg.cwd(cfg, ctx) then return { "fix", "-" } end
+
+            return { "fix", "--dialect", sqlfluff_dialect(ctx.buf), "-" }
+          end,
           require_cwd = false,
         },
       },
@@ -33,6 +73,23 @@ return {
     "mfussenegger/nvim-lint",
     optional = true,
     opts = {
+      linters = {
+        sqlfluff = function()
+          local linter = vim.deepcopy(require "lint.linters.sqlfluff")
+          local root = sqlfluff_root(0)
+
+          if root then
+            -- Match Conform: let the project's SQLFluff configuration
+            -- select the dialect from the project root.
+            linter.cwd = root
+          else
+            -- Insert the fallback before the stdin argument.
+            table.insert(linter.args, 3, "--dialect=" .. sqlfluff_dialect(0))
+          end
+
+          return linter
+        end,
+      },
       linters_by_ft = {
         sql = { "sqlfluff" },
         mysql = { "sqlfluff" },
