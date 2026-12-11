@@ -36,7 +36,7 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.bo[event.buf].buflisted = false
     vim.schedule(function()
       vim.keymap.set("n", "q", function()
-        vim.cmd "close"
+        pcall(function() vim.cmd "close" end)
         pcall(vim.api.nvim_buf_delete, event.buf, { force = true })
       end, {
         buf = event.buf,
