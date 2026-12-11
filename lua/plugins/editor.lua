@@ -395,8 +395,10 @@ return {
           return {
             render.status_and_name(task),
             render.join(render.duration(task), {
-              ---@diagnostic disable-next-line: assign-type-mismatch
-              { os.date("%H:%M:%S", task.time_end), "Comment" },
+              {
+                os.date("%H:%M:%S", task.time_end) --[[@as string]],
+                "Comment",
+              },
             }),
           }
         end,
