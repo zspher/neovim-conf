@@ -84,13 +84,10 @@ return {
     opts = function(_, opts)
       local types = require "luasnip.util.types"
 
-      local paths = vim.list_extend(
-        vim.api.nvim_get_runtime_file("package.json", true),
-        vim.api.nvim_get_runtime_file("package.jsonc", true)
-      )
-      table.insert(paths, vim.fn.stdpath "config" .. "/snippets/package.json")
+      -- this duplicate is necessary
+      require("luasnip.loaders.from_vscode").lazy_load()
       require("luasnip.loaders.from_vscode").lazy_load {
-        paths = paths,
+        paths = { vim.fn.stdpath "config" .. "/snippets" },
       }
 
       opts.ext_opts = {
