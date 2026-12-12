@@ -64,11 +64,14 @@ local function edit_breakpoint()
     return false
   end
 
+  local dap_completion =
+    "customlist,v:lua.require'utils.dap_completion'.complete"
+
   ---@type { key: "condition"|"hitCondition"|"logMessage", label: string, completion?: string }[]
   local fields = {
-    { key = "condition", label = "Condition" },
+    { key = "condition", label = "Condition", completion = dap_completion },
     { key = "hitCondition", label = "Repeats" },
-    { key = "logMessage", label = "Log Message" },
+    { key = "logMessage", label = "Log Message", completion = dap_completion },
   }
 
   vim.ui.select(fields, {
@@ -82,6 +85,7 @@ local function edit_breakpoint()
     vim.ui.input({
       prompt = field.label .. ": ",
       default = bp[field.key],
+      completion = field.completion,
     }, function(input)
       if input == nil or not has_original_context() then return end
 
