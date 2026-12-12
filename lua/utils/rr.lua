@@ -10,6 +10,19 @@ local M = {
 ---@type utils.rr.Finish?
 local active_rr_finish
 
+---@return integer|nil, string|nil
+local function get_free_port()
+  local tcp = assert(vim.uv.new_tcp())
+  local ok, err = tcp:bind(M.host, 0)
+  if not ok then
+    tcp:close()
+    return nil, err
+  end
+  local port = assert(tcp:getsockname()).port
+  tcp:close()
+  return port
+end
+
 local function rr_failure(stage, result, output)
   local details = vim.trim(output or "")
   return ("rr %s failed (exit %d, signal %d)%s"):format(
@@ -82,7 +95,16 @@ function M.record_and_replay(opts, callback)
   end
 
   local function start_replay()
-    local port = 12345
+    local port, err = get_free_port()
+    if not port then
+      fail(
+        ("Cannot allocate rr replay port on %s: %s"):format(
+          host,
+          err or "unknown error"
+        )
+      )
+      return
+    end
 
     local function on_stderr(stderr_err, data)
       if stderr_err then
