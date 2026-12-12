@@ -354,7 +354,7 @@ return {
     keys = {
       {
         "<leader>du",
-        function() require("dap-view").toggle(true) end,
+        function() require("dap-view").toggle() end,
         desc = "Dap UI",
       },
       {
