@@ -15,7 +15,10 @@ return {
     opts = {
       indent = { enabled = true },
       dashboard = { enabled = false },
-      input = { enabled = true },
+      input = {
+        enabled = true,
+        win = { b = { completion = true } },
+      },
       notifier = { enabled = true },
       scope = { enabled = true },
       scroll = { enabled = true },
