@@ -31,69 +31,70 @@ local function get_args(config)
 end
 
 local function edit_breakpoint()
-  -- Search for an existing breakpoint on this line in this buffer
-  ---@return dap.SourceBreakpoint bp that was either found, or an empty placeholder
-  local function find_bp()
-    local buf = vim.api.nvim_get_current_buf()
-    local line = vim.api.nvim_win_get_cursor(0)[1]
-    local buf_breakpoints = require("dap.breakpoints").get(buf)[buf] or {}
+  local buf = vim.api.nvim_get_current_buf()
+  local line = vim.api.nvim_win_get_cursor(0)[1]
+  local buf_breakpoints = require("dap.breakpoints").get(buf)[buf] or {}
 
-    local existing = vim.iter(buf_breakpoints):find(
-      ---@param bp dap.bp
-      function(bp) return bp.line == line end
+  local existing = vim.iter(buf_breakpoints):find(
+    ---@param bp dap.bp
+    function(bp) return bp.line == line end
+  )
+
+  ---@type dap.SourceBreakpoint
+  local bp = existing
+    or {
+      condition = "",
+      logMessage = "",
+      hitCondition = "",
+      line = line,
+    }
+
+  local function has_original_context()
+    if
+      vim.api.nvim_get_current_buf() == buf
+      and vim.api.nvim_win_get_cursor(0)[1] == line
+    then
+      return true
+    end
+
+    require("dap.utils").notify(
+      "Breakpoint edit cancelled: buffer or cursor changed",
+      vim.log.levels.WARN
     )
-
-    local bp = existing
-      or {
-        condition = "",
-        logMessage = "",
-        hitCondition = "",
-        line = line,
-      }
-    return bp
+    return false
   end
 
-  -- Elicit customization via a UI prompt
-  ---@param bp dap.SourceBreakpoint a breakpoint
-  local function customize_bp(bp)
-    local props = {
-      ["Condition"] = {
-        value = bp.condition,
-        setter = function(v) bp.condition = v end,
-      },
-      ["Repeats"] = {
-        value = bp.hitCondition,
-        setter = function(v) bp.hitCondition = v end,
-      },
-      ["Log Message"] = {
-        value = bp.logMessage,
-        setter = function(v) bp.logMessage = v end,
-      },
-    }
-    local menu_options = {}
-    for k, v in pairs(props) do
-      table.insert(menu_options, ("%s: %s"):format(k, v.value))
-    end
-    vim.ui.select(menu_options, {
-      prompt = "Edit Breakpoint",
-    }, function(choice)
-      if choice == nil then return end
-      local prompt = (tostring(choice)):gsub(":.*", "")
-      props[prompt].setter(vim.fn.input {
-        prompt = prompt,
-        default = props[prompt].value,
-      })
+  ---@type { key: "condition"|"hitCondition"|"logMessage", label: string, completion?: string }[]
+  local fields = {
+    { key = "condition", label = "Condition" },
+    { key = "hitCondition", label = "Repeats" },
+    { key = "logMessage", label = "Log Message" },
+  }
 
-      -- Set breakpoint for current line, with customizations (see h:dap.set_breakpoint())
+  vim.ui.select(fields, {
+    prompt = "Edit Breakpoint",
+    format_item = function(field)
+      return ("%s: %s"):format(field.label, bp[field.key] or "")
+    end,
+  }, function(field)
+    if not field or not has_original_context() then return end
+
+    vim.ui.input({
+      prompt = field.label .. ": ",
+      default = bp[field.key],
+    }, function(input)
+      if input == nil or not has_original_context() then return end
+
+      bp[field.key] = input
+
+      -- Set breakpoint for the captured line (see h:dap.set_breakpoint())
       require("dap").set_breakpoint(
         bp.condition,
         bp.hitCondition,
         bp.logMessage
       )
     end)
-  end
-
-  customize_bp(find_bp())
+  end)
 end
 
 ---@param session dap.Session
