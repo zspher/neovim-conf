@@ -24,15 +24,17 @@ local function edit_breakpoint()
   local function find_bp()
     local buf_bps =
       require("dap.breakpoints").get(vim.fn.bufnr())[vim.fn.bufnr()]
+
+    local line = vim.api.nvim_win_get_cursor(0)[1]
     ---@type dap.SourceBreakpoint
     local bp = {
       condition = "",
       logMessage = "",
       hitCondition = "",
-      line = vim.fn.line ".",
+      line = line,
     }
     for _, candidate in ipairs(buf_bps) do
-      if candidate.line and candidate.line == vim.fn.line "." then
+      if candidate.line and candidate.line == line then
         bp = candidate
         break
       end
