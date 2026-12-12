@@ -148,7 +148,6 @@ return {
     "mfussenegger/nvim-dap",
     dependencies = {
       "igorlfs/nvim-dap-view",
-      -- virtual text for the debugger
       "stevearc/overseer.nvim",
     },
     keys = {
@@ -274,29 +273,27 @@ return {
         },
       }
       -- js-debug
-      for _, adapterType in ipairs { "node", "chrome", "msedge" } do
-        local pwaType = "pwa-" .. adapterType
+      local node_adapter = {
+        type = "server",
+        host = "localhost",
+        port = "${port}",
+        executable = {
+          command = "js-debug",
+          args = { "${port}" },
+        },
+        -- Define adapters without the "pwa-" prefix for VSCode compatibility
+        enrich_config = function(conf, on_config)
+          local config = vim.deepcopy(conf)
+          if not vim.startswith(conf.type, "pwa-") then
+            config.type = "pwa-" .. config.type
+          end
+          on_config(config)
+        end,
+      }
 
-        local node_adapter = {
-          type = "server",
-          host = "localhost",
-          port = "${port}",
-          executable = {
-            command = "js-debug",
-            args = { "${port}" },
-          },
-          -- Define adapters without the "pwa-" prefix for VSCode compatibility
-          enrich_config = function(conf, on_config)
-            local config = vim.deepcopy(conf)
-            if not vim.startswith(conf.type, "pwa-") then
-              config.type = "pwa-" .. config.type
-            end
-            on_config(config)
-          end,
-        }
-
-        dap.adapters[pwaType] = node_adapter
-        dap.adapters[adapterType] = node_adapter
+      for _, adapter_type in ipairs { "node", "chrome", "msedge" } do
+        dap.adapters["pwa-" .. adapter_type] = node_adapter
+        dap.adapters[adapter_type] = node_adapter
       end
 
       dap.adapters.dart = {
