@@ -34,23 +34,22 @@ local function edit_breakpoint()
   -- Search for an existing breakpoint on this line in this buffer
   ---@return dap.SourceBreakpoint bp that was either found, or an empty placeholder
   local function find_bp()
-    local buf_bps =
-      require("dap.breakpoints").get(vim.fn.bufnr())[vim.fn.bufnr()]
-
+    local buf = vim.api.nvim_get_current_buf()
     local line = vim.api.nvim_win_get_cursor(0)[1]
-    ---@type dap.SourceBreakpoint
-    local bp = {
-      condition = "",
-      logMessage = "",
-      hitCondition = "",
-      line = line,
-    }
-    for _, candidate in ipairs(buf_bps) do
-      if candidate.line and candidate.line == line then
-        bp = candidate
-        break
-      end
-    end
+    local buf_breakpoints = require("dap.breakpoints").get(buf)[buf] or {}
+
+    local existing = vim.iter(buf_breakpoints):find(
+      ---@param bp dap.bp
+      function(bp) return bp.line == line end
+    )
+
+    local bp = existing
+      or {
+        condition = "",
+        logMessage = "",
+        hitCondition = "",
+        line = line,
+      }
     return bp
   end
 
