@@ -85,35 +85,49 @@ local function edit_breakpoint()
   customize_bp(find_bp())
 end
 
-local function RunHandshake(self, request_payload)
+---@param session dap.Session
+---@param request dap.Request
+local function run_handshake(session, request)
   local dap_utils = require "dap.utils"
-  local process = vim.system(
-    { "vsdbgsignature", request_payload.arguments.value },
-    { text = true }
-  )
-  local signResult = process:wait()
-  process:close()
-  if signResult.code ~= 0 then
-    dap_utils.notify("error while signing handshake", vim.log.levels.ERROR)
-    return
+
+  ---@param details string
+  local function fail(details)
+    local message = "error while signing handshake"
+    if details ~= "" or details == nil then
+      message = message .. ": " .. details
+    end
+    dap_utils.notify(message, vim.log.levels.ERROR)
+    session:response(request, { success = false, message = message })
   end
-  local signature = string.gsub(signResult.stdout or "", "\n", "")
-  local response = {
-    type = "response",
-    seq = 0,
-    command = "handshake",
-    request_seq = request_payload.seq,
-    success = true,
-    body = {
-      signature = signature,
-    },
-  }
-  local function send_payload(client, payload)
-    local rpc = require "dap.rpc"
-    local msg = rpc.msg_with_content_length(vim.json.encode(payload))
-    client.write(msg)
+
+  ---@async
+  local function check_signature()
+    ---@type boolean, vim.SystemCompleted|string
+    local ok, result = vim.async.pawait( ---@diagnostic disable-line: assign-type-mismatch
+      3,
+      vim.system,
+      { "vsdbgsignature", request.arguments.value },
+      { text = true, timeout = 10000 }
+    )
+
+    if not ok then return fail(tostring(result)) end
+
+    if result.code ~= 0 then
+      local stderr = vim.trim(result.stderr or "")
+      return fail(
+        stderr ~= "" and stderr or ("exit code %d"):format(result.code)
+      )
+    end
+
+    session:response(request, {
+      success = true,
+      body = {
+        signature = vim.trim(result.stdout or ""),
+      },
+    })
   end
-  send_payload(self.client, response)
+
+  vim.async.run(check_signature)
 end
 
 ---@type LazySpec[]
@@ -244,7 +258,7 @@ return {
           "--interpreter=vscode",
         },
         reverse_request_handlers = {
-          handshake = RunHandshake,
+          handshake = run_handshake,
         },
       }
       -- js-debug
