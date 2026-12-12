@@ -59,29 +59,18 @@ return {
     optional = true,
     opts = function()
       local dap = require "dap"
-      local launch
-      launch = {
+
+      local launch = {
         name = "Launch and replay file",
-        type = "codelldb",
-        request = "launch",
+        type = "rr-codelldb",
+        request = "attach",
         cwd = "${workspaceFolder}",
         reverseDebugging = true,
-        program = function()
-          local utils = require "dap.utils"
-          local file = utils.pick_file() --[[@as string]]
-          local port = "12345"
-          vim.system {
-            "rr",
-            "record",
-            file,
-          }
-          vim.system { "rr", "replay", "-s", port }
-          launch.processCreateCommands = {
-            "gdb-remote 127.0.0.1:" .. port,
-          }
-          return file
-        end,
+        stopOnEntry = false,
+        open_terminal = true,
+        program = "${command:pickFile}",
       }
+
       for _, lang in ipairs { "c", "cpp" } do
         dap.configurations[lang] = {
           {
