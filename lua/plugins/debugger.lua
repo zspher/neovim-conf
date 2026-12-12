@@ -233,6 +233,7 @@ return {
         type = "executable",
         command = "codelldb",
       }
+      dap.adapters["rr-codelldb"] = require("utils.rr").adapter
       dap.adapters.coreclr = {
         id = "coreclr",
         type = "executable",
