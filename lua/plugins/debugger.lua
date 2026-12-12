@@ -1,4 +1,5 @@
----@param config {type?:string, args?:string[]|fun():string[]?}
+---@param config dap.Configuration
+---@return dap.Configuration
 local function get_args(config)
   local args = type(config.args) == "function" and (config.args() or {})
     or config.args
@@ -6,15 +7,26 @@ local function get_args(config)
   local args_str = type(args) == "table" and table.concat(args, " ") or args
 
   config = vim.deepcopy(config)
-  config.args = function()
-    local new_args =
-      vim.fn.expand(vim.fn.input("Run with args: ", args_str --[[@as string]]))
-    if config.type and config.type == "java" then
-      ---@diagnostic disable-next-line: return-type-mismatch
-      return new_args
-    end
-    return require("dap.utils").splitstr(new_args)
-  end
+  local adapter_type = config.type
+
+  config.args = coroutine.create(function(dap_run_co)
+    vim.ui.input({
+      prompt = "Run with args: ",
+      default = args_str,
+    }, function(input)
+      if input == nil then
+        coroutine.resume(dap_run_co, require("dap").ABORT)
+        return
+      end
+
+      input = vim.fn.expand(input)
+
+      local value = adapter_type == "java" and input
+        or require("dap.utils").splitstr(input)
+      coroutine.resume(dap_run_co, value)
+    end)
+  end)
+
   return config
 end
 
