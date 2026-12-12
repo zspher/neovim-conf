@@ -151,6 +151,15 @@ return {
         -- with blink.compat
         compat = {},
         default = { "lsp", "path", "snippets", "buffer" },
+        per_filetype = {
+          snacks_input = { "lsp", "path", "buffer", "dap" },
+        },
+        providers = {
+          dap = {
+            name = "DAP",
+            module = "utils.dap_completion",
+          },
+        },
       },
       keymap = {
         preset = "default",
