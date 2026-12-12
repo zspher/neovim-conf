@@ -117,6 +117,40 @@ return {
   },
 
   -- dap
+  {
+    "mfussenegger/nvim-dap",
+    optional = true,
+    opts = function()
+      local dap = require "dap"
+
+      -- rustaceanvim populates dap.configurations.rust with compiled Cargo
+      -- targets. Expose an rr variant alongside each normal configuration.
+      dap.providers.configs["rustaceanvim.rr"] = function(bufnr)
+        if vim.bo[bufnr].filetype ~= "rust" then return {} end
+
+        local configurations = {}
+        for _, config in ipairs(dap.configurations.rust or {}) do
+          if
+            config.type == "codelldb"
+            and config.request == "launch"
+            and type(config.name) == "string"
+            and vim.startswith(config.name, "Cargo: ")
+            and type(config.program) == "string"
+          then
+            local rr_config = vim.deepcopy(config)
+            rr_config.name = config.name .. " (rr)"
+            rr_config.type = "rr-codelldb"
+            rr_config.request = "attach"
+            rr_config.reverseDebugging = true
+            rr_config.stopOnEntry = false
+            rr_config.open_terminal = true
+            table.insert(configurations, rr_config)
+          end
+        end
+        return configurations
+      end
+    end,
+  },
 
   -- extra
 }
