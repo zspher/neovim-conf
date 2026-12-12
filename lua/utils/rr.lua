@@ -9,6 +9,29 @@ local M = {
 
 ---@type utils.rr.Finish?
 local active_rr_finish
+local rr_term_buf
+local rr_term_chan
+
+local function rr_terminal()
+  if rr_term_buf and vim.api.nvim_buf_is_valid(rr_term_buf) then
+    return rr_term_chan
+  end
+  rr_term_buf = vim.api.nvim_create_buf(false, true)
+  rr_term_chan = vim.api.nvim_open_term(rr_term_buf, {})
+  vim.api.nvim_buf_set_name(rr_term_buf, "[rr]")
+  vim.bo[rr_term_buf].bufhidden = "hide"
+  return rr_term_chan
+end
+
+local function rr_term_write(data)
+  if not data or data == "" then return end
+  if vim.in_fast_event() then
+    vim.schedule(function() rr_term_write(data) end)
+    return
+  end
+  local chan = rr_terminal()
+  if chan then pcall(vim.api.nvim_chan_send, chan, data) end
+end
 
 ---@return integer|nil, string|nil
 local function get_free_port()
@@ -31,6 +54,12 @@ local function rr_failure(stage, result, output)
     result.signal,
     details == "" and "" or "\n" .. details
   )
+end
+
+---@param command string[]
+---@return string
+local function shell_join(command)
+  return table.concat(vim.tbl_map(vim.fn.shellescape, command), " ")
 end
 
 ---@class utils.rr.RecordOpts
@@ -77,6 +106,7 @@ function M.record_and_replay(opts, callback)
   end
 
   local function fail(message)
+    rr_term_write("\n" .. message .. "\n")
     utils.notify(message, vim.log.levels.ERROR)
     finish(dap.ABORT, true)
   end
@@ -106,12 +136,18 @@ function M.record_and_replay(opts, callback)
       return
     end
 
+    -- Drop the recording output so Console reflects the replay position.
+    rr_term_write(
+      ("\27[2J\27[3J\27[H$ rr replay -h %s -s %d\n"):format(host, port)
+    )
+
     local function on_stderr(stderr_err, data)
       if stderr_err then
         if not finished then fail("rr replay output failed: " .. stderr_err) end
         return
       end
       if not data then return end
+      rr_term_write(data)
       if finished then return end
       replay_output = replay_output .. data
       -- This is printed after rr binds its socket. A TCP probe would
@@ -121,6 +157,8 @@ function M.record_and_replay(opts, callback)
       end
     end
 
+    local function on_stdout(_, data) rr_term_write(data) end
+
     local ok, process = pcall(vim.system, {
       "rr",
       "replay",
@@ -129,6 +167,7 @@ function M.record_and_replay(opts, callback)
       "-s",
       tostring(port),
     }, {
+      stdout = on_stdout,
       stderr = on_stderr,
     }, function(result)
       replay_process = nil
@@ -156,10 +195,12 @@ function M.record_and_replay(opts, callback)
   local function on_record_output(_, data)
     if not data then return end
     record_output = record_output .. data
+    rr_term_write(data)
   end
 
-  local command = { "rr", "record", program }
+  local command = { "stdbuf", "-oL", "-e0", "rr", "record", program }
   vim.list_extend(command, args)
+  rr_term_write(("\27[2J\27[H$ %s\n"):format(shell_join(command)))
 
   local ok, process = pcall(vim.system, command, {
     stdout = on_record_output,
@@ -226,6 +267,16 @@ function M.process_create_commands(port)
     ("gdb-remote %s:%d"):format(M.host, port),
     "process continue",
   }
+end
+
+dap.listeners.before.event_initialized["rr_terminal"] = function(session)
+  if
+    session.config.open_terminal
+    and rr_term_buf
+    and vim.api.nvim_buf_is_valid(rr_term_buf)
+  then
+    session.term_buf = rr_term_buf
+  end
 end
 
 return M
