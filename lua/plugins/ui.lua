@@ -203,7 +203,9 @@ return {
             filename,
             {
               symbols and symbols.get,
-              cond = symbols and symbols.has,
+              cond = function()
+                return symbols and symbols.has() and vim.bo.buftype ~= "nofile"
+              end,
               separator = { left = "" },
               fmt = function(str) -- return string except for last "›"
                 return str:gsub("(.*)([^]*)$", "%1")
