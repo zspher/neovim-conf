@@ -116,15 +116,6 @@ return {
         },
         confirm = "delete",
         hidden = { enabled = false },
-        keymaps = {
-          ["C-h"] = false,
-          ["<A-h>"] = {
-            callback = "actions.select",
-            opts = { horizontal = true },
-          },
-          ["C-l"] = false,
-          ["<A-l>"] = "actions.refresh",
-        },
       }
       vim.g.canola_git = {
         format = "symbol",
