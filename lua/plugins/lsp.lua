@@ -142,6 +142,9 @@ return {
         set = function(state) vim.lsp.codelens.enable(state, { bufnr = 0 }) end,
       }):map "<leader>ue"
 
+      ---@diagnostic disable-next-line: duplicate-type
+      ---@class LazyKeys
+      ---@field cond? boolean|fun(): boolean
       local function register_keys(client, buf)
         if client == nil then return end
 
@@ -166,10 +169,8 @@ return {
             key.cond == false
             or ((type(key.cond) == "function") and not key.cond())
           )
-          ---@diagnostic disable-next-line: inject-field
           key.cond = nil
-          if cond then
-            ---@class vim.keymap.set.Opts
+          if cond and key.rhs then
             local o = Keys.opts(key) --[[@as vim.keymap.set.Opts]]
             o.buf = buf
             vim.keymap.set(key.mode or "n", key.lhs, key.rhs, o)
@@ -198,7 +199,8 @@ return {
 
       local function configure(server)
         if server == "*" then return false end
-        local server_opts = opts.servers[server] or {}
+        local server_opts = opts.servers[server]
+        if type(server_opts) ~= "table" then server_opts = {} end
 
         local setup = opts.setup[server] or opts.setup["*"]
         if setup and setup(server, server_opts) then
@@ -210,9 +212,10 @@ return {
       end
 
       for server, server_opts in pairs(opts.servers) do
-        if server_opts then
-          server_opts = server_opts == true and {} or server_opts
-          if server_opts.enabled ~= false then configure(server) end
+        if
+          server_opts == true or (server_opts and server_opts.enabled ~= false)
+        then
+          configure(server)
         end
       end
     end,
