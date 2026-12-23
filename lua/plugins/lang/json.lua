@@ -9,9 +9,9 @@ return {
       servers = {
         jsonls = {
           before_init = function(_, config)
-            vim.list_extend(
-              ---@diagnostic disable-next-line: undefined-field
-              config.settings.json.schemas or {},
+            local settings = config.settings --[[@as table]]
+            settings.json.schemas = vim.list_extend(
+              settings.json.schemas or {},
               require("schemastore").json.schemas()
             )
           end,

@@ -10,10 +10,10 @@ return {
       servers = {
         yamlls = {
           before_init = function(_, config)
-            ---@diagnostic disable-next-line:  inject-field
-            config.settings.yaml.schemas = vim.tbl_deep_extend(
+            local settings = config.settings --[[@as table]]
+            settings.yaml.schemas = vim.tbl_deep_extend(
               "force",
-              config.settings.yaml.schemas or {},
+              settings.yaml.schemas or {},
               require("schemastore").yaml.schemas()
             )
           end,
