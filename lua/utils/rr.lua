@@ -9,7 +9,9 @@ local M = {
 
 ---@type utils.rr.Finish?
 local active_rr_finish
+---@type integer?
 local rr_term_buf
+---@type integer?
 local rr_term_chan
 
 local function rr_terminal()
@@ -25,7 +27,9 @@ end
 
 local function rr_term_write(data)
   if not data or data == "" then return end
-  if vim.in_fast_event() then
+  if
+    vim.in_fast_event() --[[@as boolean]]
+  then
     vim.schedule(function() rr_term_write(data) end)
     return
   end
@@ -79,8 +83,11 @@ function M.record_and_replay(opts, callback)
   local program = opts.program
   local args = type(opts.args) == "table" and opts.args or {}
   local finished = false
+  ---@type vim.SystemObj?
   local record_process
+  ---@type vim.SystemObj?
   local replay_process
+  ---@type uv.uv_timer_t?
   local readiness_timer
   local replay_output = ""
   local record_output = ""
