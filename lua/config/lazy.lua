@@ -15,6 +15,7 @@ vim.opt.rtp:prepend(vim.env.LAZY or lazypath)
 require "config.options"
 require "config.autocmds"
 
+---@diagnostic disable-next-line: param-type-mismatch
 require("lazy").setup {
   spec = {
     { import = "plugins" },
