@@ -135,12 +135,14 @@ return {
     },
     ft = { "markdown", "norg", "rmd", "org", "codecompanion" },
     config = function(_, opts)
+      ---@diagnostic disable-next-line: undefined-field
       require("render-markdown").setup(opts)
-      ---@module 'snacks'
+
+      local api = require "render-markdown.api"
       Snacks.toggle({
         name = "Render Markdown",
-        get = require("render-markdown").get,
-        set = require("render-markdown").set,
+        get = api.get,
+        set = api.set,
       }):map "<leader>um"
     end,
   },

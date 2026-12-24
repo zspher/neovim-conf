@@ -12,8 +12,6 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(vim.env.LAZY or lazypath)
 
-local u = require "utils"
-
 require "config.options"
 require "config.autocmds"
 

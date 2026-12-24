@@ -21,7 +21,7 @@ return {
   {
     "nvim-java/nvim-java",
     ft = { "java" },
-    ---@module "java"
+    ---@module 'java'
     ---@type java.PartialConfig
     opts = {
       jdtls = {

@@ -1,4 +1,3 @@
----@module 'snacks'
 -- stylua: ignore start
 
 -- better up/down

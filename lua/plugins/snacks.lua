@@ -1,3 +1,4 @@
+---@diagnostic disable: missing-fields
 -- Terminal Mappings
 local function term_nav(dir)
   ---@param self snacks.terminal
@@ -155,20 +156,10 @@ return {
             builtin = false,
           },
         },
-        actions = {
-          trouble_open = function(...)
-            -- stylua: ignore
-            return require("trouble.sources.snacks").actions.trouble_open.action(...)
-          end,
-        },
         win = {
           preview = { wo = { winbar = "" } },
           input = {
             keys = {
-              ["<M-t>"] = {
-                "trouble_open",
-                mode = { "n", "i" },
-              },
               ["<F1>"] = { "toggle_help_input", mode = { "n", "i" } },
             },
           },
@@ -183,7 +174,7 @@ return {
       { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete Buffer" },
       { "<leader>bo", function()
         local tab_buflist = vim.fn.tabpagebuflist()
-        Snacks.bufdelete(function(buf) return not vim.list_contains(tab_buflist, buf) end)
+        Snacks.bufdelete( {filter = function(buf) return not vim.list_contains(tab_buflist, buf) end})
       end, desc = "Delete Buffers other than the current layout" },
       { "<leader>bO", function() Snacks.bufdelete.other() end, desc = "Delete Other Buffers" },
       { "<leader>bi", function() Snacks.bufdelete.invisible() end, desc = "Delete Invisible Buffers" },
@@ -205,6 +196,7 @@ return {
 
       -- NOTE: git
       { "<leader>gB", function() Snacks.gitbrowse() end, desc = "Git Browse (open)", mode = { "n", "x" } },
+      ---@diagnostic disable-next-line: param-type-mismatch
       { "<leader>gY", function() Snacks.gitbrowse({open = function(url) vim.fn.setreg("+", url) end, notify = false}) end, desc = "Git Browse (copy)", mode = {"n", "x" } },
       { "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit (Root Dir)" },
 

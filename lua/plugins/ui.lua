@@ -49,16 +49,16 @@ return {
       -- potential invalid characters.
       require("lualine.extensions.fzf").sections.lualine_y = {}
 
-      local trouble = require "trouble"
-      local symbols = trouble.statusline
-        and trouble.statusline {
-          mode = "symbols",
-          groups = {},
-          title = false,
-          filter = { range = true },
-          format = "{kind_icon}{symbol.name:Normal} ",
-          hl_group = "lualine_c_normal",
-        }
+      local trouble = require "trouble.api"
+      ---@diagnostic disable-next-line: undefined-field
+      local symbols = trouble.statusline {
+        mode = "symbols",
+        groups = {},
+        title = false,
+        filter = { range = true },
+        format = "{kind_icon}{symbol.name:Normal} ",
+        hl_group = "lualine_c_normal",
+      }
       local filename = {
         "filename",
         path = 1,
@@ -73,7 +73,7 @@ return {
       }
       local duplicate_buffers = {}
       local function update_duplicate_buffers()
-        local seen = {}
+        local seen = {} ---@type table<string, integer?>
         duplicate_buffers = {}
 
         for _, buf in ipairs(vim.api.nvim_list_bufs()) do

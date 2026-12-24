@@ -209,7 +209,7 @@ return {
         changedelete = { text = "▎" },
       },
       on_attach = function(buffer)
-        local gs = package.loaded.gitsigns
+        local gs = require "gitsigns"
 
         Snacks.toggle({
           name = "Git Signs",
@@ -249,7 +249,6 @@ return {
         map({ "n", "x" }, "<leader>ghs", ":Gitsigns stage_hunk<CR>", "Stage Hunk")
         map({ "n", "x" }, "<leader>ghr", ":Gitsigns reset_hunk<CR>", "Reset Hunk")
         map("n", "<leader>ghS", gs.stage_buffer, "Stage Buffer")
-        map("n", "<leader>ghu", gs.undo_stage_hunk, "Undo Stage Hunk")
         map("n", "<leader>ghR", gs.reset_buffer, "Reset Buffer")
       end,
     },
@@ -302,9 +301,10 @@ return {
       {
         "[q",
         function()
-          if require("trouble").is_open() then
-            ---@diagnostic disable-next-line: missing-parameter, missing-fields
-            require("trouble").prev {
+          ---@diagnostic disable-next-line: undefined-field
+          if require("trouble.api").is_open() then
+            ---@diagnostic disable-next-line: undefined-field
+            require("trouble.api").prev {
               skip_groups = true,
               jump = true,
             }
@@ -318,9 +318,10 @@ return {
       {
         "]q",
         function()
-          if require("trouble").is_open() then
-            ---@diagnostic disable-next-line: missing-fields, missing-parameter
-            require("trouble").next {
+          ---@diagnostic disable-next-line: undefined-field
+          if require("trouble.api").is_open() then
+            ---@diagnostic disable-next-line: undefined-field
+            require("trouble.api").next {
               skip_groups = true,
               jump = true,
             }
@@ -406,19 +407,20 @@ return {
         function()
           local overseer = require "overseer"
           local task_list = require "overseer.task_list"
+          local STATUS = require("overseer.constants").STATUS
           local tasks = overseer.list_tasks {
             status = {
-              overseer.STATUS.SUCCESS,
-              overseer.STATUS.FAILURE,
-              overseer.STATUS.CANCELED,
+              STATUS.SUCCESS,
+              STATUS.FAILURE,
+              STATUS.CANCELED,
             },
             sort = task_list.sort_finished_recently,
           }
-          if vim.tbl_isempty(tasks) then
-            vim.cmd "OverseerRun"
-          else
-            local most_recent = tasks[1]
+          local most_recent = tasks[1]
+          if most_recent then
             overseer.run_action(most_recent, "restart")
+          else
+            vim.cmd "OverseerRun"
           end
         end,
         desc = "Restart Task",

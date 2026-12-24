@@ -224,7 +224,7 @@ function M.record_and_replay(opts, callback)
 end
 
 ---DAP adapter that records `config.program` before delegating to codelldb.
----@param callback fun(adapter: table|function)
+---@param callback fun(adapter: dap.Adapter)
 ---@param config dap.Configuration
 function M.adapter(callback, config)
   if type(config.program) ~= "string" then

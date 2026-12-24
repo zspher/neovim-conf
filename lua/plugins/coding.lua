@@ -9,6 +9,7 @@ return {
     event = { "BufReadPre", "BufNewFile", "BufWritePre" },
     dependencies = "saghen/blink.lib",
     version = "*",
+    --- @module 'blink.lib'
     build = function() require("blink.pairs").download():pwait(60000) end,
 
     --- @module 'blink.pairs'

@@ -33,14 +33,12 @@ end
 local function edit_breakpoint()
   local buf = vim.api.nvim_get_current_buf()
   local line = vim.api.nvim_win_get_cursor(0)[1]
-  local buf_breakpoints = require("dap.breakpoints").get(buf)[buf] or {}
+  local buf_breakpoints = (require("dap.breakpoints").get(buf)[buf] or {}) --[[@as dap.bp[] ]]
 
-  local existing = vim.iter(buf_breakpoints):find(
-    ---@param bp dap.bp
-    function(bp) return bp.line == line end
-  )
+  local existing = vim
+    .iter(buf_breakpoints)
+    :find(function(bp) return bp.line == line end)
 
-  ---@type dap.SourceBreakpoint
   local bp = existing
     or {
       condition = "",
@@ -118,8 +116,7 @@ local function run_handshake(session, request)
 
   ---@async
   local function check_signature()
-    ---@type boolean, vim.SystemCompleted|string
-    local ok, result = vim.async.pawait( ---@diagnostic disable-line: assign-type-mismatch
+    local ok, result = vim.async.pawait(
       3,
       vim.system,
       { "vsdbgsignature", request.arguments.value },
@@ -462,7 +459,8 @@ return {
                 )
               end,
               action = function()
-                if require("dap").session().capabilities.supportsStepBack then
+                local session = require("dap").session()
+                if session and session.capabilities.supportsStepBack then
                   require("dap").reverse_continue()
                 end
               end,

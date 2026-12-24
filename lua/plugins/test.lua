@@ -21,7 +21,7 @@ return {
       output = { open_on_run = true },
       quickfix = {
         open = function()
-          require("trouble").open { mode = "quickfix", focus = false }
+          require("trouble.api").open { mode = "quickfix", focus = false }
         end,
         enable = true,
       },
@@ -48,8 +48,8 @@ return {
       opts.consumers.trouble = function(client)
         client.listeners.results = function(adapter_id, results, partial)
           if partial then return end
-          local tree =
-            assert(client:get_position(nil, { adapter = adapter_id }))
+          local tree = client:get_position(nil, { adapter = adapter_id })
+          if not tree then return end
 
           local failed = 0
           for pos_id, result in pairs(results) do
@@ -58,7 +58,7 @@ return {
             end
           end
           vim.schedule(function()
-            local trouble = require "trouble"
+            local trouble = require "trouble.api"
             if trouble.is_open() then
               trouble.refresh()
               if failed == 0 then trouble.close() end

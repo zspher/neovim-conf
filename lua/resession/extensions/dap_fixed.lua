@@ -1,9 +1,9 @@
 local M = {}
 
 ---Get the saved data for this extension
----@param opts resession.Extension.OnSaveOpts Information about the session being saved
+---@param _opts resession.Extension.OnSaveOpts Information about the session being saved
 ---@return any
-M.on_save = function(opts)
+M.on_save = function(_opts)
   if not package.loaded["dap"] then return nil end
   local breakpoints = require "dap.breakpoints"
   local all_breakpoints = {}
