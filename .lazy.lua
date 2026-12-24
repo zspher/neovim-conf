@@ -10,4 +10,22 @@ return {
       },
     },
   },
+
+  {
+    "neovim/nvim-lspconfig",
+    optional = true,
+    opts = {
+      ---@type table<string, vim.lsp.Config>
+      servers = {
+        emmylua_ls = {
+          ---@type lspconfig.settings.emmylua_ls
+          settings = {
+            emmylua = {
+              workspace = { ignoreGlobs = { "**/lazy/minit.lua" } },
+            },
+          },
+        },
+      },
+    },
+  },
 }
