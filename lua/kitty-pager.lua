@@ -21,7 +21,7 @@ return function(INPUT_LINE_NUMBER, CURSOR_LINE, CURSOR_COLUMN)
   local group = vim.api.nvim_create_augroup("kitty-pager", {})
   local input_line_count = vim.api.nvim_buf_line_count(0)
   local term_buf = vim.api.nvim_create_buf(true, false)
-  local scrollback
+  local scrollback ---@type integer?
 
   -- TermOpen runs before Neovim allocates the terminal's scrollback buffer.
   vim.api.nvim_create_autocmd("TermOpen", {
@@ -75,7 +75,7 @@ return function(INPUT_LINE_NUMBER, CURSOR_LINE, CURSOR_COLUMN)
       vim.schedule(function()
         -- TermRequest can arrive before a small visible screen is refreshed.
         -- Toggle upward then back to flush it without discarding any history.
-        if scrollback < 1000000 then
+        if scrollback and scrollback < 1000000 then
           vim.bo[term_buf].scrollback = scrollback + 1
           vim.bo[term_buf].scrollback = scrollback
         end
