@@ -24,52 +24,52 @@ return {
           keys = {
             {
               "<C-]>",
-              function() Snacks.picker.lsp_definitions() end,
+              function() require("snacks").picker.lsp_definitions() end,
               desc = "Goto Definition",
             },
             {
               "grr",
-              function() Snacks.picker.lsp_references() end,
+              function() require("snacks").picker.lsp_references() end,
               desc = "References",
             },
             {
               "gri",
-              function() Snacks.picker.lsp_implementations() end,
+              function() require("snacks").picker.lsp_implementations() end,
               desc = "Goto Implementation",
             },
             {
               "grt",
-              function() Snacks.picker.lsp_type_definitions() end,
+              function() require("snacks").picker.lsp_type_definitions() end,
               desc = "Goto T[y]pe Definition",
             },
             {
               "gO",
-              function() Snacks.picker.lsp_symbols() end,
+              function() require("snacks").picker.lsp_symbols() end,
               desc = "LSP Symbols",
             },
             {
               "<leader>sS",
-              function() Snacks.picker.lsp_workspace_symbols() end,
+              function() require("snacks").picker.lsp_workspace_symbols() end,
               desc = "LSP Workspace Symbols",
             },
             {
               "grc",
-              function() Snacks.picker.lsp_incoming_calls() end,
+              function() require("snacks").picker.lsp_incoming_calls() end,
               desc = "Calls In[c]oming",
             },
             {
               "gro",
-              function() Snacks.picker.lsp_outgoing_calls() end,
+              function() require("snacks").picker.lsp_outgoing_calls() end,
               desc = "Calls Outg[o]ing",
             },
             {
               "<leader>cR",
-              function() Snacks.rename.rename_file() end,
+              function() require("snacks").rename.rename_file() end,
               desc = "Rename File",
             },
             {
               "<leader>cl",
-              function() Snacks.picker.lsp_config() end,
+              function() require("snacks").picker.lsp_config() end,
               desc = "Lsp Info",
             },
           },
@@ -113,7 +113,7 @@ return {
         })
       end
 
-      Snacks.toggle.inlay_hints():map "<leader>uh"
+      require("snacks").toggle.inlay_hints():map "<leader>uh"
 
       -- code lens
       if opts.codelens.enabled then
@@ -136,11 +136,13 @@ return {
         })
       end
 
-      Snacks.toggle({
-        name = "Codelens",
-        get = function() return vim.lsp.codelens.is_enabled { bufnr = 0 } end,
-        set = function(state) vim.lsp.codelens.enable(state, { bufnr = 0 }) end,
-      }):map "<leader>ue"
+      require("snacks")
+        .toggle({
+          name = "Codelens",
+          get = function() return vim.lsp.codelens.is_enabled { bufnr = 0 } end,
+          set = function(state) vim.lsp.codelens.enable(state, { bufnr = 0 }) end,
+        })
+        :map "<leader>ue"
 
       ---@diagnostic disable-next-line: duplicate-type
       ---@class LazyKeys

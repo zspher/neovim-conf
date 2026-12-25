@@ -139,11 +139,13 @@ return {
       require("render-markdown").setup(opts)
 
       local api = require "render-markdown.api"
-      Snacks.toggle({
-        name = "Render Markdown",
-        get = api.get,
-        set = api.set,
-      }):map "<leader>um"
+      require("snacks")
+        .toggle({
+          name = "Render Markdown",
+          get = api.get,
+          set = api.set,
+        })
+        :map "<leader>um"
     end,
   },
 }

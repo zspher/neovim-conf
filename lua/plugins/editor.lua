@@ -179,7 +179,7 @@ return {
           local buflist = harpoon_to_buflist()
           vim.list_extend(buflist, vim.fn.tabpagebuflist())
 
-          Snacks.bufdelete.delete {
+          require("snacks").bufdelete.delete {
             filter = function(buf) return not vim.tbl_contains(buflist, buf) end,
           }
         end,
@@ -211,11 +211,15 @@ return {
       on_attach = function(buffer)
         local gs = require "gitsigns"
 
-        Snacks.toggle({
-          name = "Git Signs",
-          get = function() return require("gitsigns.config").config.signcolumn end,
-          set = function(state) require("gitsigns").toggle_signs(state) end,
-        }):map "<leader>uG"
+        require("snacks")
+          .toggle({
+            name = "Git Signs",
+            get = function()
+              return require("gitsigns.config").config.signcolumn
+            end,
+            set = function(state) require("gitsigns").toggle_signs(state) end,
+          })
+          :map "<leader>uG"
 
         local function map(mode, l, r, desc)
           vim.keymap.set(

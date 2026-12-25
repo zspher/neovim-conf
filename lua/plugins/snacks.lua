@@ -90,12 +90,12 @@ return {
     },
     -- stylua: ignore
     keys = {
-      { "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
-      { "<leader>.", function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
-      { "<leader>S", function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
-      { "<leader>dps", function() Snacks.profiler.scratch() end, desc = "Profiler Scratch Buffer" },
-      { "<leader>ft", function() Snacks.terminal() end, desc = "Terminal (cwd)" },
-      { "<c-/>", function() Snacks.terminal() end, desc = "Terminal (cwd)", mode = { "n", "t" } },
+      { "<leader>un", function() require("snacks").notifier.hide() end, desc = "Dismiss All Notifications" },
+      { "<leader>.", function() require("snacks").scratch() end, desc = "Toggle Scratch Buffer" },
+      { "<leader>S", function() require("snacks").scratch.select() end, desc = "Select Scratch Buffer" },
+      { "<leader>dps", function() require("snacks").profiler.scratch() end, desc = "Profiler Scratch Buffer" },
+      { "<leader>ft", function() require("snacks").terminal() end, desc = "Terminal (cwd)" },
+      { "<c-/>", function() require("snacks").terminal() end, desc = "Terminal (cwd)", mode = { "n", "t" } },
     },
   },
 
@@ -103,44 +103,50 @@ return {
   {
     "snacks.nvim",
     opts = function()
-      Snacks.toggle.option("spell", { name = "Spelling" }):map "<leader>us"
-      Snacks.toggle.option("wrap", { name = "Wrap" }):map "<leader>uw"
-      Snacks.toggle
+      require("snacks").toggle
+        .option("spell", { name = "Spelling" })
+        :map "<leader>us"
+      require("snacks").toggle.option("wrap", { name = "Wrap" }):map "<leader>uw"
+      require("snacks").toggle
         .option("relativenumber", { name = "Relative Number" })
         :map "<leader>uL"
-      Snacks.toggle.diagnostics():map "<leader>ud"
-      Snacks.toggle.line_number():map "<leader>ul"
-      Snacks.toggle
+      require("snacks").toggle.diagnostics():map "<leader>ud"
+      require("snacks").toggle.line_number():map "<leader>ul"
+      require("snacks").toggle
         .option("conceallevel", {
           off = 0,
           on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2,
           name = "Conceal Level",
         })
         :map "<leader>uc"
-      Snacks.toggle.treesitter():map "<leader>uT"
-      Snacks.toggle.dim():map "<leader>uD"
-      Snacks.toggle.indent():map "<leader>ug"
-      Snacks.toggle.scroll():map "<leader>uS"
-      Snacks.toggle.profiler():map "<leader>dpp"
-      Snacks.toggle.profiler_highlights():map "<leader>dph"
-      Snacks.toggle.zen():map "<leader>uz"
+      require("snacks").toggle.treesitter():map "<leader>uT"
+      require("snacks").toggle.dim():map "<leader>uD"
+      require("snacks").toggle.indent():map "<leader>ug"
+      require("snacks").toggle.scroll():map "<leader>uS"
+      require("snacks").toggle.profiler():map "<leader>dpp"
+      require("snacks").toggle.profiler_highlights():map "<leader>dph"
+      require("snacks").toggle.zen():map "<leader>uz"
 
-      Snacks.toggle({
-        name = "autoformat",
-        get = function() return not vim.g.disable_autoformat end,
-        set = function(state) vim.g.disable_autoformat = not state end,
-      }):map "<leader>uF"
+      require("snacks")
+        .toggle({
+          name = "autoformat",
+          get = function() return not vim.g.disable_autoformat end,
+          set = function(state) vim.g.disable_autoformat = not state end,
+        })
+        :map "<leader>uF"
 
-      Snacks.toggle({
-        name = "buffer autoformat",
-        get = function()
-          return not vim.b[vim.api.nvim_get_current_buf()].disable_autoformat
-        end,
-        set = function(state)
-          local buf = vim.api.nvim_get_current_buf()
-          vim.b[buf].disable_autoformat = not state
-        end,
-      }):map "<leader>uf"
+      require("snacks")
+        .toggle({
+          name = "buffer autoformat",
+          get = function()
+            return not vim.b[vim.api.nvim_get_current_buf()].disable_autoformat
+          end,
+          set = function(state)
+            local buf = vim.api.nvim_get_current_buf()
+            vim.b[buf].disable_autoformat = not state
+          end,
+        })
+        :map "<leader>uf"
     end,
   },
 
@@ -171,73 +177,73 @@ return {
       -- stylua: ignore start
 
       -- NOTE: buffer
-      { "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete Buffer" },
+      { "<leader>bd", function() require("snacks").bufdelete() end, desc = "Delete Buffer" },
       { "<leader>bo", function()
         local tab_buflist = vim.fn.tabpagebuflist()
-        Snacks.bufdelete( {filter = function(buf) return not vim.list_contains(tab_buflist, buf) end})
+        require("snacks").bufdelete( {filter = function(buf) return not vim.list_contains(tab_buflist, buf) end})
       end, desc = "Delete Buffers other than the current layout" },
-      { "<leader>bO", function() Snacks.bufdelete.other() end, desc = "Delete Other Buffers" },
-      { "<leader>bi", function() Snacks.bufdelete.invisible() end, desc = "Delete Invisible Buffers" },
+      { "<leader>bO", function() require("snacks").bufdelete.other() end, desc = "Delete Other Buffers" },
+      { "<leader>bi", function() require("snacks").bufdelete.invisible() end, desc = "Delete Invisible Buffers" },
 
       -- NOTE: picker
-      { "<leader>,", function() Snacks.picker.buffers() end, desc = "Buffers" },
-      { "<leader>:", function() Snacks.picker.command_history() end, desc = "Command History" },
-      { "<leader><space>",function() Snacks.picker.files() end, desc = "Find Files" },
-      { "<leader>n", function() Snacks.picker.notifications() end, desc = "Notification History" },
+      { "<leader>,", function() require("snacks").picker.buffers() end, desc = "Buffers" },
+      { "<leader>:", function() require("snacks").picker.command_history() end, desc = "Command History" },
+      { "<leader><space>",function() require("snacks").picker.files() end, desc = "Find Files" },
+      { "<leader>n", function() require("snacks").picker.notifications() end, desc = "Notification History" },
 
       -- NOTE: find
-      { "<leader>fb", function() Snacks.picker.buffers() end, desc = "Buffers" },
-      { "<leader>fB", function() Snacks.picker.buffers({ hidden = true, nofile = true }) end, desc = "Buffers (all)" },
-      { "<leader>ff", function() Snacks.picker.files() end, desc = "Find Files" },
-      { "<leader>fg", function() Snacks.picker.git_files() end, desc = "Find Files (git-files)" },
-      { "<leader>fr", function() Snacks.picker.recent() end, desc = "Recent" },
-      { "<leader>fR", function() Snacks.picker.recent({ filter = { cwd = true }}) end, desc = "Recent (cwd)" },
-      { "<leader>fp", function() Snacks.picker.projects() end, desc = "Projects" },
+      { "<leader>fb", function() require("snacks").picker.buffers() end, desc = "Buffers" },
+      { "<leader>fB", function() require("snacks").picker.buffers({ hidden = true, nofile = true }) end, desc = "Buffers (all)" },
+      { "<leader>ff", function() require("snacks").picker.files() end, desc = "Find Files" },
+      { "<leader>fg", function() require("snacks").picker.git_files() end, desc = "Find Files (git-files)" },
+      { "<leader>fr", function() require("snacks").picker.recent() end, desc = "Recent" },
+      { "<leader>fR", function() require("snacks").picker.recent({ filter = { cwd = true }}) end, desc = "Recent (cwd)" },
+      { "<leader>fp", function() require("snacks").picker.projects() end, desc = "Projects" },
 
       -- NOTE: git
-      { "<leader>gB", function() Snacks.gitbrowse() end, desc = "Git Browse (open)", mode = { "n", "x" } },
+      { "<leader>gB", function() require("snacks").gitbrowse() end, desc = "Git Browse (open)", mode = { "n", "x" } },
       ---@diagnostic disable-next-line: param-type-mismatch
-      { "<leader>gY", function() Snacks.gitbrowse({open = function(url) vim.fn.setreg("+", url) end, notify = false}) end, desc = "Git Browse (copy)", mode = {"n", "x" } },
-      { "<leader>gg", function() Snacks.lazygit() end, desc = "Lazygit (Root Dir)" },
+      { "<leader>gY", function() require("snacks").gitbrowse({open = function(url) vim.fn.setreg("+", url) end, notify = false}) end, desc = "Git Browse (copy)", mode = {"n", "x" } },
+      { "<leader>gg", function() require("snacks").lazygit() end, desc = "Lazygit (Root Dir)" },
 
-      { "<leader>gf", function() Snacks.picker.git_log_file() end, desc = "Git Log (buffer)" },
-      { "<leader>gl", function() Snacks.picker.git_log() end, desc = "Git Log" },
-      { "<leader>gd", function() Snacks.picker.git_diff() end, desc = "Git Status (hunks)" },
-      { "<leader>gs", function() Snacks.picker.git_status() end, desc = "Git Status" },
-      { "<leader>gS", function() Snacks.picker.git_stash() end, desc = "Git Stash" },
-      { "<leader>gi", function() Snacks.picker.gh_issue() end, desc = "GitHub Issues (open)" },
-      { "<leader>gI", function() Snacks.picker.gh_issue({ state = "all" }) end, desc = "GitHub Issues (all)" },
-      { "<leader>gp", function() Snacks.picker.gh_pr() end, desc = "GitHub Pull Requests (open)" },
-      { "<leader>gP", function() Snacks.picker.gh_pr({ state = "all" }) end, desc = "GitHub Pull Requests (all)" },
+      { "<leader>gf", function() require("snacks").picker.git_log_file() end, desc = "Git Log (buffer)" },
+      { "<leader>gl", function() require("snacks").picker.git_log() end, desc = "Git Log" },
+      { "<leader>gd", function() require("snacks").picker.git_diff() end, desc = "Git Status (hunks)" },
+      { "<leader>gs", function() require("snacks").picker.git_status() end, desc = "Git Status" },
+      { "<leader>gS", function() require("snacks").picker.git_stash() end, desc = "Git Stash" },
+      { "<leader>gi", function() require("snacks").picker.gh_issue() end, desc = "GitHub Issues (open)" },
+      { "<leader>gI", function() require("snacks").picker.gh_issue({ state = "all" }) end, desc = "GitHub Issues (all)" },
+      { "<leader>gp", function() require("snacks").picker.gh_pr() end, desc = "GitHub Pull Requests (open)" },
+      { "<leader>gP", function() require("snacks").picker.gh_pr({ state = "all" }) end, desc = "GitHub Pull Requests (all)" },
 
       -- NOTE: grep
-      { "<leader>sb", function() Snacks.picker.lines() end, desc = "Buffer Lines" },
-      { "<leader>sB", function() Snacks.picker.grep_buffers() end, desc = "Grep Open Buffers" },
-      { "<leader>sg", function() Snacks.picker.grep() end, desc = "Grep" },
-      { "<leader>sp", function() Snacks.picker.lazy() end, desc = "Search for Plugin Spec" },
-      { "<leader>sw", function() Snacks.picker.grep_word() end,  desc = "Visual selection or word", mode = { "n", "x" } },
+      { "<leader>sb", function() require("snacks").picker.lines() end, desc = "Buffer Lines" },
+      { "<leader>sB", function() require("snacks").picker.grep_buffers() end, desc = "Grep Open Buffers" },
+      { "<leader>sg", function() require("snacks").picker.grep() end, desc = "Grep" },
+      { "<leader>sp", function() require("snacks").picker.lazy() end, desc = "Search for Plugin Spec" },
+      { "<leader>sw", function() require("snacks").picker.grep_word() end,  desc = "Visual selection or word", mode = { "n", "x" } },
 
       -- NOTE: search
-      { '<leader>s"', function() Snacks.picker.registers() end, desc = "Registers" },
-      { '<leader>s/', function() Snacks.picker.search_history() end, desc = "Search History" },
-      { "<leader>sa", function() Snacks.picker.autocmds() end, desc = "Autocmds" },
-      { "<leader>sc", function() Snacks.picker.command_history() end, desc = "Command History" },
-      { "<leader>sC", function() Snacks.picker.commands() end, desc = "Commands" },
-      { "<leader>sd", function() Snacks.picker.diagnostics() end, desc = "Diagnostics" },
-      { "<leader>sD", function() Snacks.picker.diagnostics_buffer() end, desc = "Buffer Diagnostics" },
-      { "<leader>sh", function() Snacks.picker.help() end, desc = "Help Pages" },
-      { "<leader>sH", function() Snacks.picker.highlights() end, desc = "Highlights" },
-      { "<leader>si", function() Snacks.picker.icons() end, desc = "Icons" },
-      { "<leader>sj", function() Snacks.picker.jumps() end, desc = "Jumps" },
-      { "<leader>sk", function() Snacks.picker.keymaps() end, desc = "Keymaps" },
-      { "<leader>sl", function() Snacks.picker.loclist() end, desc = "Location List" },
-      { "<leader>sM", function() Snacks.picker.man() end, desc = "Man Pages" },
-      { "<leader>sm", function() Snacks.picker.marks() end, desc = "Marks" },
-      { "<leader>sR", function() Snacks.picker.resume() end, desc = "Resume" },
-      { "<leader>sq", function() Snacks.picker.qflist() end, desc = "Quickfix List" },
-      { "<leader>su", function() Snacks.picker.undo() end, desc = "Undotree" },
+      { '<leader>s"', function() require("snacks").picker.registers() end, desc = "Registers" },
+      { '<leader>s/', function() require("snacks").picker.search_history() end, desc = "Search History" },
+      { "<leader>sa", function() require("snacks").picker.autocmds() end, desc = "Autocmds" },
+      { "<leader>sc", function() require("snacks").picker.command_history() end, desc = "Command History" },
+      { "<leader>sC", function() require("snacks").picker.commands() end, desc = "Commands" },
+      { "<leader>sd", function() require("snacks").picker.diagnostics() end, desc = "Diagnostics" },
+      { "<leader>sD", function() require("snacks").picker.diagnostics_buffer() end, desc = "Buffer Diagnostics" },
+      { "<leader>sh", function() require("snacks").picker.help() end, desc = "Help Pages" },
+      { "<leader>sH", function() require("snacks").picker.highlights() end, desc = "Highlights" },
+      { "<leader>si", function() require("snacks").picker.icons() end, desc = "Icons" },
+      { "<leader>sj", function() require("snacks").picker.jumps() end, desc = "Jumps" },
+      { "<leader>sk", function() require("snacks").picker.keymaps() end, desc = "Keymaps" },
+      { "<leader>sl", function() require("snacks").picker.loclist() end, desc = "Location List" },
+      { "<leader>sM", function() require("snacks").picker.man() end, desc = "Man Pages" },
+      { "<leader>sm", function() require("snacks").picker.marks() end, desc = "Marks" },
+      { "<leader>sR", function() require("snacks").picker.resume() end, desc = "Resume" },
+      { "<leader>sq", function() require("snacks").picker.qflist() end, desc = "Quickfix List" },
+      { "<leader>su", function() require("snacks").picker.undo() end, desc = "Undotree" },
       -- ui
-      { "<leader>uC", function() Snacks.picker.colorschemes() end, desc = "Colorschemes" },
+      { "<leader>uC", function() require("snacks").picker.colorschemes() end, desc = "Colorschemes" },
     },
   },
 }

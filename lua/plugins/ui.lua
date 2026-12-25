@@ -7,17 +7,19 @@ return {
     event = { "BufReadPre", "BufNewFile", "BufWritePre" },
     opts = function()
       local tsc = require "treesitter-context"
-      Snacks.toggle({
-        name = "Treesitter Context",
-        get = tsc.enabled,
-        set = function(state)
-          if state then
-            tsc.enable()
-          else
-            tsc.disable()
-          end
-        end,
-      }):map "<leader>ut"
+      require("snacks")
+        .toggle({
+          name = "Treesitter Context",
+          get = tsc.enabled,
+          set = function(state)
+            if state then
+              tsc.enable()
+            else
+              tsc.disable()
+            end
+          end,
+        })
+        :map "<leader>ut"
       return { mode = "cursor", max_lines = 3 }
     end,
   },
@@ -157,32 +159,38 @@ return {
             },
           },
           lualine_x = {
-            Snacks.profiler.status(),
+            require("snacks").profiler.status(),
             {
               ---@diagnostic disable-next-line: undefined-field
               require("noice").api.status.command.get,
               ---@diagnostic disable-next-line: undefined-field
               cond = require("noice").api.status.command.has,
-              color = function() return { fg = Snacks.util.color "Statement" } end,
+              color = function()
+                return { fg = require("snacks").util.color "Statement" }
+              end,
             },
             {
               ---@diagnostic disable-next-line: undefined-field
               require("noice").api.status.mode.get,
               ---@diagnostic disable-next-line: undefined-field
               cond = require("noice").api.status.mode.has,
-              color = function() return { fg = Snacks.util.color "Constant" } end,
+              color = function()
+                return { fg = require("snacks").util.color "Constant" }
+              end,
             },
             {
               function() return "  " .. require("dap").status() end,
               cond = function()
                 return package.loaded["dap"] and require("dap").status() ~= ""
               end,
-              color = function() return { fg = Snacks.util.color "Debug" } end,
+              color = function()
+                return { fg = require("snacks").util.color "Debug" }
+              end,
             },
             -- {
             --   require("lazy.status").updates,
             --   cond = require("lazy.status").has_updates,
-            --   color = function() return { fg = Snacks.util.color "Special" } end,
+            --   color = function() return { fg = require("snacks").util.color "Special" } end,
             -- },
           },
           lualine_y = {
